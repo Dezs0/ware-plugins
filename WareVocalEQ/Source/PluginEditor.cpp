@@ -116,7 +116,8 @@ void BandPanel::setSource (int s)
         {
             wv::setParamGesture (processor.apvts, b + "On", 0.0f);
             // Asíncrono: este botón se destruye al cambiar de banda.
-            juce::MessageManager::callAsync ([safe = juce::Component::SafePointer<BandPanel> (this)]
+            juce::Component::SafePointer<BandPanel> safe (this);
+            juce::MessageManager::callAsync ([safe]
             {
                 if (safe != nullptr && safe->onBandDeleted)
                     safe->onBandDeleted();

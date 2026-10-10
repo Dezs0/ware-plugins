@@ -7,3 +7,5 @@ Installer/Output/
 Installer/Payload/
 build_config.log
 .DS_Store
+build-mac/
+*/build-mac/
