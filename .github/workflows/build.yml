@@ -1,0 +1,55 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  plugin:
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: [WareLimiter, WareVocalEQ, WareMaster, WareKey, WareDelay, WareReverb]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descargar JUCE
+        run: git clone --depth 1 --branch 8.0.4 https://github.com/juce-framework/JUCE.git ${{ matrix.plugin }}/JUCE
+
+      - name: Compilar plugin (Release, x64)
+        working-directory: ${{ matrix.plugin }}
+        run: |
+          cmake -B build -G "Visual Studio 17 2022" -A x64
+          cmake --build build --config Release --target ${{ matrix.plugin }}_VST3 ${{ matrix.plugin }}_Standalone --parallel
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.plugin }}
+          path: |
+            ${{ matrix.plugin }}/build/${{ matrix.plugin }}_artefacts/Release/VST3
+            ${{ matrix.plugin }}/build/${{ matrix.plugin }}_artefacts/Release/Standalone/*.exe
+
+  installer:
+    needs: plugin
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: Installer/Payload
+
+      - name: Crear instalador
+        shell: pwsh
+        run: |
+          Get-ChildItem -Recurse Installer/Payload | Select-Object FullName
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress }
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc Installer\WarePlugins.iss
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ware-Plugins-Windows-Installer
+          path: Installer/Output/*.exe
