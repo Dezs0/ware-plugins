@@ -1,0 +1,35 @@
+name: Mac
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  armonia-espacio:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descargar JUCE
+        run: git clone --depth 1 --branch 8.0.4 https://github.com/juce-framework/JUCE.git "$RUNNER_TEMP/JUCE"
+
+      - name: Crear instalador (.pkg universal, VST3 + AU)
+        env:
+          WARE_PROJECTS: WareArmonia WareEspacio
+          WARE_PKG_TITLE: Ware Armonia y Espacio
+          WARE_PKG_ID: com.benja.warearmoniaespacio
+        run: Installer/build_mac_pkg.sh "$RUNNER_TEMP/JUCE"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ware-Armonia-Espacio-Mac
+          path: Installer/Output/*.pkg
+
+      - name: Probar el sonido (sin DAW)
+        run: |
+          for p in WareArmonia WareEspacio; do
+            cmake -S $p -B $p/build-test -DCMAKE_BUILD_TYPE=Release -DWARE_BUILD_TESTS=ON -DCMAKE_OSX_ARCHITECTURES=arm64 > /dev/null
+            cmake --build $p/build-test --target RenderTest -j4 > /dev/null
+            $p/build-test/RenderTest_artefacts/Release/RenderTest "$RUNNER_TEMP/$p.png"
+          done
+

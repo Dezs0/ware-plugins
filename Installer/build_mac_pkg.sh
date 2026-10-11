@@ -2,6 +2,8 @@
 # Instalador de todos los plugins Ware para Mac (.pkg): VST3, AU y apps independientes.
 # Compila cada plugin del repo en universal (Apple Silicon + Intel) y arma el .pkg.
 # Uso:  Installer/build_mac_pkg.sh [carpeta de JUCE 8.0.4]
+# Para armar un instalador con solo algunos plugins:
+#   WARE_PROJECTS="WareArmonia WareEspacio" WARE_PKG_TITLE="Ware Armonia y Espacio" Installer/build_mac_pkg.sh [JUCE]
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -9,10 +11,14 @@ REPO="$(dirname "$HERE")"
 JUCE_DIR="${1:-$HOME/Plugins/ZeroLimiter/JUCE}"
 CMAKE="$(command -v cmake || echo "$HOME/Plugins/ZeroLimiter/.tools/lib/python3.9/site-packages/cmake/data/bin/cmake")"
 VERSION="1.0.0"
+PKG_ID="${WARE_PKG_ID:-com.benja.wareplugins}"
 WORK="$HERE/Output/mac-work"
-OUT="$HERE/Output/Ware Plugins Installer.pkg"
+TITLE="${WARE_PKG_TITLE:-Ware Plugins}"
+OUT="$HERE/Output/$TITLE Installer.pkg"
 
-PROJECTS=(WareLimiter WareVocalEQ WareMaster WareKey WareDelay WareReverb)
+read -r -a PROJECTS <<< "${WARE_PROJECTS:-WareLimiter WareVocalEQ WareMaster WareKey WareDelay WareReverb WareArmonia WareEspacio}"
+NAMES=""
+for target in "${PROJECTS[@]}"; do NAMES="$NAMES${NAMES:+, }${target#Ware}"; done
 
 rm -rf "$WORK" && mkdir -p "$WORK/root/Library/Audio/Plug-Ins/VST3" "$WORK/root/Library/Audio/Plug-Ins/Components" "$WORK/root/Applications/Ware Plugins"
 
@@ -41,20 +47,20 @@ for item in items:
 plistlib.dump(items, open(p, "wb"))' "$WORK/components.plist"
 
 pkgbuild --root "$WORK/root" --component-plist "$WORK/components.plist" --install-location / \
-         --identifier com.benja.wareplugins --version "$VERSION" "$WORK/WarePlugins.pkg" > /dev/null
+         --identifier "$PKG_ID" --version "$VERSION" "$WORK/WarePlugins.pkg" > /dev/null
 
 cat > "$WORK/distribution.xml" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
-    <title>Ware Plugins</title>
-    <welcome mime-type="text/plain"><![CDATA[Instala los plugins Ware (Limiter, Vocal EQ, Master, BPM Key, Delay y Reverb) en VST3 y AU, y sus apps independientes en Aplicaciones > Ware Plugins.
+    <title>$TITLE</title>
+    <welcome mime-type="text/plain"><![CDATA[Instala los plugins Ware ($NAMES) en VST3 y AU, y sus apps independientes en Aplicaciones > Ware Plugins.
 
 Despues abre tu DAW y vuelve a escanear los plugins.]]></welcome>
     <options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
     <domains enable_localSystem="true"/>
     <choices-outline><line choice="default"/></choices-outline>
-    <choice id="default" title="Ware Plugins"><pkg-ref id="com.benja.wareplugins"/></choice>
-    <pkg-ref id="com.benja.wareplugins" version="$VERSION">WarePlugins.pkg</pkg-ref>
+    <choice id="default" title="$TITLE"><pkg-ref id="$PKG_ID"/></choice>
+    <pkg-ref id="$PKG_ID" version="$VERSION">WarePlugins.pkg</pkg-ref>
 </installer-gui-script>
 XML
 
