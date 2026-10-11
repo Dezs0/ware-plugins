@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   armonia-espacio:
     runs-on: macos-14
@@ -24,6 +27,22 @@ jobs:
         with:
           name: Ware-Armonia-Espacio-Mac
           path: Installer/Output/*.pkg
+
+      # El instalador queda en Releases (descarga directa desde la Mac) y en la rama "instalador-mac".
+      - name: Publicar instalador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PKG="$(ls Installer/Output/*.pkg)"
+          gh release create "armonia-espacio-${{ github.run_number }}" "$PKG" --prerelease --target "${{ github.sha }}" \
+             --title "Ware Armonia y Espacio (Mac) #${{ github.run_number }}" \
+             --notes "Instalador universal (Apple Silicon + Intel), VST3 + AU. Sin firmar: la primera vez abrilo con clic derecho > Abrir."
+          mkdir -p "$RUNNER_TEMP/out" && cp "$PKG" "$RUNNER_TEMP/out/"
+          cd "$RUNNER_TEMP/out"
+          git init -q -b instalador-mac
+          git -c user.name=github-actions -c user.email=actions@github.com add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -q -m "Instalador Mac #${{ github.run_number }}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" instalador-mac
 
       - name: Probar el sonido (sin DAW)
         run: |
