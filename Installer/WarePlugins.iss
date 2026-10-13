@@ -2,7 +2,7 @@
 ; Lo arma GitHub Actions (.github/workflows/build.yml): compila cada plugin y deja sus archivos en Installer\Payload\<Plugin>.
 
 #define AppName "Ware Plugins"
-#define AppVersion "1.0.0"
+#define AppVersion "1.1.0"
 #define AppPublisher "Benja"
 
 [Setup]
@@ -39,6 +39,9 @@ Name: "master";            Description: "Ware Master"; Types: full plugins custo
 Name: "bpmkey";            Description: "Ware BPM Key"; Types: full plugins custom
 Name: "delay";            Description: "Ware Delay"; Types: full plugins custom
 Name: "reverb";            Description: "Ware Reverb"; Types: full plugins custom
+Name: "armonia";            Description: "Ware Armonia"; Types: full plugins custom
+Name: "espacio";            Description: "Ware Espacio"; Types: full plugins custom
+Name: "pcout";            Description: "Ware PC Out"; Types: full plugins custom
 Name: "standalone";        Description: "Apps independientes (probar sin DAW)"; Types: full
 
 [Files]
@@ -54,6 +57,11 @@ Source: "Payload\WareDelay\VST3\Ware Delay.vst3\*"; DestDir: "{commoncf64}\VST3\
 Source: "Payload\WareDelay\Standalone\Ware Delay.exe"; DestDir: "{app}"; Components: delay and standalone; Flags: ignoreversion
 Source: "Payload\WareReverb\VST3\Ware Reverb.vst3\*"; DestDir: "{commoncf64}\VST3\Ware Reverb.vst3"; Components: reverb; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "Payload\WareReverb\Standalone\Ware Reverb.exe"; DestDir: "{app}"; Components: reverb and standalone; Flags: ignoreversion
+Source: "Payload\WareArmonia\VST3\Ware Armonia.vst3\*"; DestDir: "{commoncf64}\VST3\Ware Armonia.vst3"; Components: armonia; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "Payload\WareArmonia\Standalone\Ware Armonia.exe"; DestDir: "{app}"; Components: armonia and standalone; Flags: ignoreversion
+Source: "Payload\WareEspacio\VST3\Ware Espacio.vst3\*"; DestDir: "{commoncf64}\VST3\Ware Espacio.vst3"; Components: espacio; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "Payload\WareEspacio\Standalone\Ware Espacio.exe"; DestDir: "{app}"; Components: espacio and standalone; Flags: ignoreversion
+Source: "Payload\WarePCOut\VST3\Ware PC Out.vst3\*"; DestDir: "{commoncf64}\VST3\Ware PC Out.vst3"; Components: pcout; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\Ware Limiter"; Filename: "{app}\Ware Limiter.exe"; Components: limiter and standalone
@@ -62,6 +70,8 @@ Name: "{group}\Ware Master"; Filename: "{app}\Ware Master.exe"; Components: mast
 Name: "{group}\Ware BPM Key"; Filename: "{app}\Ware BPM Key.exe"; Components: bpmkey and standalone
 Name: "{group}\Ware Delay"; Filename: "{app}\Ware Delay.exe"; Components: delay and standalone
 Name: "{group}\Ware Reverb"; Filename: "{app}\Ware Reverb.exe"; Components: reverb and standalone
+Name: "{group}\Ware Armonia"; Filename: "{app}\Ware Armonia.exe"; Components: armonia and standalone
+Name: "{group}\Ware Espacio"; Filename: "{app}\Ware Espacio.exe"; Components: espacio and standalone
 Name: "{group}\Desinstalar {#AppName}"; Filename: "{uninstallexe}"
 
 [UninstallDelete]
@@ -71,6 +81,9 @@ Type: filesandordirs; Name: "{commoncf64}\VST3\Ware Master.vst3"
 Type: filesandordirs; Name: "{commoncf64}\VST3\Ware BPM Key.vst3"
 Type: filesandordirs; Name: "{commoncf64}\VST3\Ware Delay.vst3"
 Type: filesandordirs; Name: "{commoncf64}\VST3\Ware Reverb.vst3"
+Type: filesandordirs; Name: "{commoncf64}\VST3\Ware Armonia.vst3"
+Type: filesandordirs; Name: "{commoncf64}\VST3\Ware Espacio.vst3"
+Type: filesandordirs; Name: "{commoncf64}\VST3\Ware PC Out.vst3"
 
 [Messages]
 spanish.FinishedLabel=Los plugins Ware quedaron instalados.%n%nAbre tu DAW y vuelve a escanear los plugins VST3 para que aparezcan.

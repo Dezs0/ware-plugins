@@ -10,13 +10,13 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(dirname "$HERE")"
 JUCE_DIR="${1:-$HOME/Plugins/ZeroLimiter/JUCE}"
 CMAKE="$(command -v cmake || echo "$HOME/Plugins/ZeroLimiter/.tools/lib/python3.9/site-packages/cmake/data/bin/cmake")"
-VERSION="1.0.0"
+VERSION="1.1.0"
 PKG_ID="${WARE_PKG_ID:-com.benja.wareplugins}"
 WORK="$HERE/Output/mac-work"
 TITLE="${WARE_PKG_TITLE:-Ware Plugins}"
 OUT="$HERE/Output/$TITLE Installer.pkg"
 
-read -r -a PROJECTS <<< "${WARE_PROJECTS:-WareLimiter WareVocalEQ WareMaster WareKey WareDelay WareReverb WareArmonia WareEspacio}"
+read -r -a PROJECTS <<< "${WARE_PROJECTS:-WareLimiter WareVocalEQ WareMaster WareKey WareDelay WareReverb WareArmonia WareEspacio WarePCOut}"
 NAMES=""
 for target in "${PROJECTS[@]}"; do NAMES="$NAMES${NAMES:+, }${target#Ware}"; done
 
@@ -27,14 +27,16 @@ for target in "${PROJECTS[@]}"; do
     [ -e "$REPO/$target/JUCE" ] || ln -s "$JUCE_DIR" "$REPO/$target/JUCE"
     "$CMAKE" -S "$REPO/$target" -B "$REPO/$target/build-mac" -DCMAKE_BUILD_TYPE=Release \
              -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 > /dev/null
-    "$CMAKE" --build "$REPO/$target/build-mac" --target "${target}_VST3" "${target}_AU" "${target}_Standalone" -j8 > /dev/null
+    targets=("${target}_VST3" "${target}_AU")
+    [ "$target" = WarePCOut ] || targets+=("${target}_Standalone")  # WarePCOut no tiene app independiente
+    "$CMAKE" --build "$REPO/$target/build-mac" --target "${targets[@]}" -j8 > /dev/null
 
     rel="$REPO/$target/build-mac/${target}_artefacts/Release"
     archs="$(lipo -archs "$rel/VST3/"*.vst3/Contents/MacOS/*)"
     [[ "$archs" == *arm64* && "$archs" == *x86_64* ]] || { echo "$target no es universal ($archs)"; exit 1; }
     ditto "$rel/VST3/"*.vst3 "$WORK/root/Library/Audio/Plug-Ins/VST3/$(basename "$rel/VST3/"*.vst3)"
     ditto "$rel/AU/"*.component "$WORK/root/Library/Audio/Plug-Ins/Components/$(basename "$rel/AU/"*.component)"
-    ditto "$rel/Standalone/"*.app "$WORK/root/Applications/Ware Plugins/$(basename "$rel/Standalone/"*.app)"
+    [ "$target" = WarePCOut ] || ditto "$rel/Standalone/"*.app "$WORK/root/Applications/Ware Plugins/$(basename "$rel/Standalone/"*.app)"
 done
 
 # Que el instalador no "persiga" copias viejas de los plugins en otras carpetas: siempre instala en su lugar.

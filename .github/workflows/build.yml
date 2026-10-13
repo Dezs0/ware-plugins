@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        plugin: [WareLimiter, WareVocalEQ, WareMaster, WareKey, WareDelay, WareReverb]
+        plugin: [WareLimiter, WareVocalEQ, WareMaster, WareKey, WareDelay, WareReverb, WareArmonia, WareEspacio, WarePCOut]
     steps:
       - uses: actions/checkout@v4
 
@@ -19,13 +19,18 @@ jobs:
 
       - name: Compilar plugin (Release, x64)
         working-directory: ${{ matrix.plugin }}
+        shell: pwsh
         run: |
+          # WarePCOut no tiene app independiente: solo VST3.
+          $targets = @("${{ matrix.plugin }}_VST3")
+          if ("${{ matrix.plugin }}" -ne "WarePCOut") { $targets += "${{ matrix.plugin }}_Standalone" }
           cmake -B build -G "Visual Studio 17 2022" -A x64
-          cmake --build build --config Release --target ${{ matrix.plugin }}_VST3 ${{ matrix.plugin }}_Standalone --parallel
+          cmake --build build --config Release --target $targets --parallel
 
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.plugin }}
+          if-no-files-found: error
           path: |
             ${{ matrix.plugin }}/build/${{ matrix.plugin }}_artefacts/Release/VST3
             ${{ matrix.plugin }}/build/${{ matrix.plugin }}_artefacts/Release/Standalone/*.exe
