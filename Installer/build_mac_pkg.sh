@@ -16,7 +16,7 @@ WORK="$HERE/Output/mac-work"
 TITLE="${WARE_PKG_TITLE:-Ware Plugins}"
 OUT="$HERE/Output/$TITLE Installer.pkg"
 
-read -r -a PROJECTS <<< "${WARE_PROJECTS:-WareLimiter WareVocalEQ WareMaster WareKey WareDelay WareReverb WareArmonia WareEspacio WarePCOut}"
+read -r -a PROJECTS <<< "${WARE_PROJECTS:-WareLimiter WareVocalEQ WareMaster WareKey WareDelay WareReverb WareArmonia WareEspacio WareSpacer WarePCOut}"
 NAMES=""
 for target in "${PROJECTS[@]}"; do NAMES="$NAMES${NAMES:+, }${target#Ware}"; done
 

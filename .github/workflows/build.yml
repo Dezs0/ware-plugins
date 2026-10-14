@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        plugin: [WareLimiter, WareVocalEQ, WareMaster, WareKey, WareDelay, WareReverb, WareArmonia, WareEspacio, WarePCOut]
+        plugin: [WareLimiter, WareVocalEQ, WareMaster, WareKey, WareDelay, WareReverb, WareArmonia, WareEspacio, WareSpacer, WarePCOut]
     steps:
       - uses: actions/checkout@v4
 

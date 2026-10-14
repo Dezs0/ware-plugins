@@ -2,7 +2,7 @@
 ; Lo arma GitHub Actions (.github/workflows/build.yml): compila cada plugin y deja sus archivos en Installer\Payload\<Plugin>.
 
 #define AppName "Ware Plugins"
-#define AppVersion "1.1.0"
+#define AppVersion "1.2.0"
 #define AppPublisher "Benja"
 
 [Setup]
@@ -41,6 +41,7 @@ Name: "delay";            Description: "Ware Delay"; Types: full plugins custom
 Name: "reverb";            Description: "Ware Reverb"; Types: full plugins custom
 Name: "armonia";            Description: "Ware Armonia"; Types: full plugins custom
 Name: "espacio";            Description: "Ware Espacio"; Types: full plugins custom
+Name: "spacer";            Description: "Ware Spacer"; Types: full plugins custom
 Name: "pcout";            Description: "Ware PC Out"; Types: full plugins custom
 Name: "standalone";        Description: "Apps independientes (probar sin DAW)"; Types: full
 
@@ -61,6 +62,8 @@ Source: "Payload\WareArmonia\VST3\Ware Armonia.vst3\*"; DestDir: "{commoncf64}\V
 Source: "Payload\WareArmonia\Standalone\Ware Armonia.exe"; DestDir: "{app}"; Components: armonia and standalone; Flags: ignoreversion
 Source: "Payload\WareEspacio\VST3\Ware Espacio.vst3\*"; DestDir: "{commoncf64}\VST3\Ware Espacio.vst3"; Components: espacio; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "Payload\WareEspacio\Standalone\Ware Espacio.exe"; DestDir: "{app}"; Components: espacio and standalone; Flags: ignoreversion
+Source: "Payload\WareSpacer\VST3\Ware Spacer.vst3\*"; DestDir: "{commoncf64}\VST3\Ware Spacer.vst3"; Components: spacer; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "Payload\WareSpacer\Standalone\Ware Spacer.exe"; DestDir: "{app}"; Components: spacer and standalone; Flags: ignoreversion
 Source: "Payload\WarePCOut\VST3\Ware PC Out.vst3\*"; DestDir: "{commoncf64}\VST3\Ware PC Out.vst3"; Components: pcout; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
@@ -72,6 +75,7 @@ Name: "{group}\Ware Delay"; Filename: "{app}\Ware Delay.exe"; Components: delay 
 Name: "{group}\Ware Reverb"; Filename: "{app}\Ware Reverb.exe"; Components: reverb and standalone
 Name: "{group}\Ware Armonia"; Filename: "{app}\Ware Armonia.exe"; Components: armonia and standalone
 Name: "{group}\Ware Espacio"; Filename: "{app}\Ware Espacio.exe"; Components: espacio and standalone
+Name: "{group}\Ware Spacer"; Filename: "{app}\Ware Spacer.exe"; Components: spacer and standalone
 Name: "{group}\Desinstalar {#AppName}"; Filename: "{uninstallexe}"
 
 [UninstallDelete]
@@ -83,6 +87,7 @@ Type: filesandordirs; Name: "{commoncf64}\VST3\Ware Delay.vst3"
 Type: filesandordirs; Name: "{commoncf64}\VST3\Ware Reverb.vst3"
 Type: filesandordirs; Name: "{commoncf64}\VST3\Ware Armonia.vst3"
 Type: filesandordirs; Name: "{commoncf64}\VST3\Ware Espacio.vst3"
+Type: filesandordirs; Name: "{commoncf64}\VST3\Ware Spacer.vst3"
 Type: filesandordirs; Name: "{commoncf64}\VST3\Ware PC Out.vst3"
 
 [Messages]
